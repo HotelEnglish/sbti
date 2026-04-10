@@ -103,17 +103,51 @@ function calculateResults() {
 function calculatePersonalityMatch() {
     const dimensionScores = {};
     
+    // 统计每个维度被问到的次数（用于计算实际阈值）
+    const dimensionQuestionCount = {};
     dimensions.forEach(dim => {
+        dimensionQuestionCount[dim.code] = 0;
+    });
+    
+    // 统计每个维度在题目中出现的次数
+    questions.forEach(question => {
+        question.options.forEach(option => {
+            Object.keys(option.scores).forEach(dimCode => {
+                if (dimensionQuestionCount.hasOwnProperty(dimCode)) {
+                    dimensionQuestionCount[dimCode]++;
+                }
+            });
+        });
+    });
+    
+    // 计算每个维度的实际阈值（基于被问到的次数）
+    dimensions.forEach(dim => {
+        const questionCount = dimensionQuestionCount[dim.code] || 1;
+        const maxPossibleScore = questionCount * 3; // 每题最多 3 分
         const score = userScores[dim.code];
-        if (score >= 15) {
-            dimensionScores[dim.code] = { level: 'high', value: 100, label: '高' };
-        } else if (score <= -15) {
-            dimensionScores[dim.code] = { level: 'low', value: 0, label: '低' };
+        
+        // 使用百分比来计算等级（-1 到 1 的范围）
+        const normalizedScore = score / maxPossibleScore;
+        
+        if (normalizedScore >= 0.3) {
+            // 正向倾向明显
+            dimensionScores[dim.code] = { 
+                level: 'high', 
+                value: Math.min(100, Math.round((normalizedScore + 1) * 50)), 
+                label: '高' 
+            };
+        } else if (normalizedScore <= -0.3) {
+            // 负向倾向明显
+            dimensionScores[dim.code] = { 
+                level: 'low', 
+                value: Math.max(0, Math.round((normalizedScore + 1) * 50)), 
+                label: '低' 
+            };
         } else {
-            const normalized = ((score + 15) / 30) * 100;
+            // 中等倾向
             dimensionScores[dim.code] = { 
                 level: 'medium', 
-                value: Math.round(normalized), 
+                value: Math.round((normalizedScore + 1) * 50), 
                 label: '中' 
             };
         }
@@ -171,31 +205,56 @@ function calculateMatchScore(typeCode, dimensionScores) {
     };
     
     const profile = typeProfiles[typeCode] || {};
-    let matchCount = 0;
+    let matchScore = 0;
     let totalWeight = 0;
     
+    // 计算匹配度（基于实际维度值）
     Object.keys(profile).forEach(dimCode => {
         const expectedLevel = profile[dimCode];
-        const actualLevel = dimensionScores[dimCode].level;
-        const weight = 2;
+        const actualData = dimensionScores[dimCode];
         
+        if (!actualData) return;
+        
+        const actualLevel = actualData.level;
+        const actualValue = actualData.value; // 0-100
+        const weight = 3; // 每个维度权重
+        
+        // 完全匹配
         if (expectedLevel === actualLevel) {
-            matchCount += weight;
-        } else if (
-            (expectedLevel === 'high' && actualLevel === 'medium') ||
-            (expectedLevel === 'low' && actualLevel === 'medium') ||
-            (expectedLevel === 'medium' && actualLevel !== 'medium')
+            // 根据实际值的强度给予额外分数
+            const strengthBonus = Math.abs(actualValue - 50) / 100; // 越极端 bonus 越高
+            matchScore += weight * (1 + strengthBonus * 0.3);
+        } 
+        // 部分匹配（高 - 中 或 低 - 中）
+        else if (
+            (expectedLevel === 'high' && actualLevel === 'medium' && actualValue > 50) ||
+            (expectedLevel === 'low' && actualLevel === 'medium' && actualValue < 50) ||
+            (expectedLevel === 'medium' && Math.abs(actualValue - 50) < 15)
         ) {
-            matchCount += weight * 0.5;
+            matchScore += weight * 0.6;
+        }
+        // 轻微匹配（中偏向高/低）
+        else if (
+            (expectedLevel === 'high' && actualLevel === 'medium') ||
+            (expectedLevel === 'low' && actualLevel === 'medium')
+        ) {
+            matchScore += weight * 0.3;
         }
         
         totalWeight += weight;
     });
     
-    const baseScore = (matchCount / totalWeight) * 100;
-    const randomFactor = Math.random() * 10 - 5;
+    // 基础匹配度（0-100）
+    let basePercentage = (matchScore / totalWeight) * 100;
     
-    return Math.min(99, Math.max(40, Math.round(baseScore + randomFactor + 50)));
+    // 添加小的随机波动（±3%），让结果看起来更自然
+    const randomFactor = (Math.random() * 6 - 3);
+    
+    // 确保分数在合理范围内（45-98）
+    let finalScore = Math.round(basePercentage + randomFactor);
+    finalScore = Math.min(98, Math.max(45, finalScore));
+    
+    return finalScore;
 }
 
 // 显示结果

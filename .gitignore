@@ -16,5 +16,9 @@ Thumbs.db
 *.tmp
 *.bak
 
-# 工作记忆文件（可选，根据需要决定是否提交）
-# .workbuddy/
+# 工作记忆文件夹（不提交到 GitHub）
+.workbuddy/
+
+# 部署配置文件（可选，根据需要决定是否提交）
+# vercel.json
+# .nojekyll
