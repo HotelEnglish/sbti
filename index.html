@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SBTI 人格测试 - 发现你的抽象人格类型</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glass-container">
+        <!-- 首页 -->
+        <div id="home-page" class="page home-page active">
+            <h1>SBTI 人格测试</h1>
+            <p class="subtitle">Silly Big Personality Test<br>发现你的抽象人格类型</p>
+            
+            <div class="description">
+                <h3>🎯 关于 SBTI</h3>
+                <p>SBTI（Silly Big Personality Test）是一个基于 15 个心理维度的趣味人格测试，涵盖自我认知、情感模式、态度倾向、行动驱力和社交风格 5 大模型。通过 30 道精心设计的题目，为你匹配 27 种独特的人格类型。</p>
+                
+                <h3 style="margin-top: 20px;">✨ 测试特点</h3>
+                <ul>
+                    <li>30 道趣味场景化题目，告别枯燥量表</li>
+                    <li>15 个维度精准评估你的性格特征</li>
+                    <li>27 种人格类型，包含标准人格和稀有人格</li>
+                    <li>3-5 分钟完成，立即获取你的专属人格报告</li>
+                    <li>完全免费，仅供娱乐，不做心理诊断依据</li>
+                </ul>
+            </div>
+
+            <button class="neu-button" onclick="startQuiz()">开始测试</button>
+        </div>
+
+        <!-- 测试页 -->
+        <div id="quiz-page" class="page quiz-page">
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+                </div>
+                <div id="progress-text" class="progress-text">第 1 / 30 题</div>
+            </div>
+
+            <div class="question-card">
+                <div id="question-number" class="question-number">第 1 题</div>
+                <div id="question-text" class="question-text">题目加载中...</div>
+                <div id="options-container" class="options-container">
+                    <!-- 选项将通过 JavaScript 动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 加载中 -->
+        <div id="loading-page" class="loading">
+            <div class="spinner"></div>
+            <div class="loading-text">正在分析你的人格特质...</div>
+        </div>
+
+        <!-- 结果页 -->
+        <div id="result-page" class="page result-page">
+            <div class="result-header">
+                <div class="result-subtitle">你的人格类型是</div>
+                <div id="result-type" class="result-title"></div>
+                <div id="result-name" class="result-subtitle"></div>
+            </div>
+
+            <div id="match-percentage" class="match-percentage"></div>
+
+            <div class="result-description">
+                <h3>🎭 人格解读</h3>
+                <div id="result-desc"></div>
+            </div>
+
+            <div class="dimensions-section">
+                <h3>📊 十五维度评分</h3>
+                <div id="dimensions-container">
+                    <!-- 维度评分将通过 JavaScript 动态生成 -->
+                </div>
+            </div>
+
+            <!-- 生成结果卡片 -->
+            <div id="result-card-container" class="result-card-container" style="display: none;">
+                <canvas id="result-canvas" width="600" height="800"></canvas>
+            </div>
+
+            <div class="result-buttons">
+                <button class="neu-button" onclick="restartQuiz()">重新测试</button>
+                <button class="neu-button secondary" onclick="showShareMenu()">分享结果</button>
+            </div>
+        </div>
+
+        <!-- 分享弹窗 -->
+        <div id="share-modal" class="modal">
+            <div class="modal-overlay" onclick="hideShareMenu()"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>分享到微信</h3>
+                    <button class="modal-close" onclick="hideShareMenu()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="share-card">
+                        <div class="share-card-content">
+                            <div class="share-card-icon">🎭</div>
+                            <div class="share-card-text">
+                                <div class="share-card-title" id="share-title">我的 SBTI 人格测试结果</div>
+                                <div class="share-card-desc" id="share-desc">点击查看我的抽象人格类型</div>
+                            </div>
+                        </div>
+                        <div class="share-card-footer">
+                            <span>SBTI 人格测试</span>
+                        </div>
+                    </div>
+                    <div class="share-options">
+                        <button class="share-option" onclick="downloadResultImage()">
+                            <div class="share-option-icon">💾</div>
+                            <div class="share-option-text">保存结果图片</div>
+                        </button>
+                        <button class="share-option" onclick="shareToFriends()">
+                            <div class="share-option-icon">👥</div>
+                            <div class="share-option-text">发送给朋友</div>
+                        </button>
+                        <button class="share-option" onclick="shareToMoments()">
+                            <div class="share-option-icon">📸</div>
+                            <div class="share-option-text">分享到朋友圈</div>
+                        </button>
+                    </div>
+                    <div class="share-tips">
+                        <p>💡 温馨提示：保存结果图片后可直接分享给微信好友或朋友圈</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
