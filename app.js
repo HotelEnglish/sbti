@@ -314,6 +314,10 @@ function generateResultCard(result) {
     const canvas = document.getElementById('result-canvas');
     const ctx = canvas.getContext('2d');
     
+    // 确保 canvas 尺寸正确
+    canvas.width = 600;
+    canvas.height = 800;
+    
     // 背景渐变
     const gradient = ctx.createLinearGradient(0, 0, 0, 800);
     gradient.addColorStop(0, '#667eea');
@@ -434,7 +438,18 @@ function wrapText(ctx, text, maxWidth, maxHeight, lineHeight) {
 function downloadResultImage() {
     const canvas = document.getElementById('result-canvas');
     
+    // 确保 canvas 已经绘制完成
+    if (canvas.width === 0 || canvas.height === 0) {
+        showToast('图片生成中，请稍后...');
+        return;
+    }
+    
     canvas.toBlob(blob => {
+        if (!blob) {
+            showToast('图片生成失败，请重试');
+            return;
+        }
+        
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
